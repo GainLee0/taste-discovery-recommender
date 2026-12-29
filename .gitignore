@@ -1,0 +1,107 @@
+# OS and editor artifacts
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+~$*
+
+# Python / virtual environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+portfolio-p1/
+.pytest_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+*.egg-info/
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials.json
+secrets.json
+
+# Source and processed data: never stage interaction-level records
+/data/*
+!/data/README.md
+/KuaiRand-Pure/
+/KuaiRand-Pure.tar
+/KuaiRand-Pure.tar.gz
+*.tar
+*.tar.gz
+*.zip
+*.parquet
+*.duckdb
+*.duckdb.wal
+*.db
+*.sqlite
+*.sqlite3
+*.pkl
+*.joblib
+*.npy
+*.npz
+
+# Personal work documents and local dependency backup
+/Project1.docx
+/requirements-local-freeze.txt
+*.docx
+*.log
+
+# Superseded development versions (retain locally)
+/scripts/07_predictive_modeling.py
+/scripts/08_user_segmentation.py
+
+# Only explicitly reviewed aggregate reports are eligible for tracking
+/reports/*
+!/reports/modeling_v2/
+!/reports/segmentation_v1/
+!/reports/recommendation_v1/
+/reports/modeling_v2/*
+!/reports/modeling_v2/ablation_results.csv
+!/reports/modeling_v2/bootstrap_log_loss.csv
+!/reports/modeling_v2/calibration.csv
+!/reports/modeling_v2/logistic_coefficients.csv
+!/reports/modeling_v2/model_metrics.csv
+!/reports/modeling_v2/modeling_summary.json
+!/reports/modeling_v2/split_summary.csv
+/reports/segmentation_v1/*
+!/reports/segmentation_v1/feature_correlations.csv
+!/reports/segmentation_v1/future_segment_metrics.csv
+!/reports/segmentation_v1/k_selection.csv
+!/reports/segmentation_v1/paired_exposure_gap.csv
+!/reports/segmentation_v1/paired_preference_validation.csv
+!/reports/segmentation_v1/pca_centroids.csv
+!/reports/segmentation_v1/segment_profiles.csv
+!/reports/segmentation_v1/segmentation_summary.json
+!/reports/segmentation_v1/standardized_centroids.csv
+/reports/recommendation_v1/*
+!/reports/recommendation_v1/candidate_splits.csv
+!/reports/recommendation_v1/paired_policy_impact.csv
+!/reports/recommendation_v1/probability_metrics.csv
+!/reports/recommendation_v1/recommendation_summary.json
+!/reports/recommendation_v1/selected_policies.csv
+!/reports/recommendation_v1/test_policy_metrics.csv
+!/reports/recommendation_v1/validation_policy_grid.csv
+
+# Only the reviewed dashboard snapshot
+/dashboard/*
+!/dashboard/project1_v1/
+/dashboard/project1_v1/*
+!/dashboard/project1_v1/index.html
+!/dashboard/project1_v1/figures/
+/dashboard/project1_v1/figures/*
+!/dashboard/project1_v1/figures/*.png
+
+# Reproducible local outputs and unused working folders
+/figures/
+/notebooks/
+/sql/
+
+# GitHub preparation files
+/project1_github_prep/

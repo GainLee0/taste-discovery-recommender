@@ -1,0 +1,40 @@
+{
+  "eligible_users": 17846,
+  "selected_k": 2,
+  "selection_rule": "highest silhouette among size- and stability-eligible candidates",
+  "cluster_features": [
+    "log_history_n",
+    "mean_watch_ratio",
+    "long_view_rate",
+    "tag_entropy",
+    "affinity_rms"
+  ],
+  "full_catalog_tags": 46,
+  "observed_profile_tags": 45,
+  "history_period": "Apr 8-21, 2022",
+  "future_period": "Apr 22-May 8, 2022",
+  "future_novel_interactions": 1069686,
+  "min_cluster_share": 0.05,
+  "min_seed_ari": 0.75,
+  "silhouette_sample": 3000,
+  "pca_explained_variance": [
+    0.4253027262805634,
+    0.3432066951782257
+  ],
+  "bootstrap_replicates": 500,
+  "seed": 42,
+  "notes": [
+    "Full catalog checked against profile tag subset; entropy normalized by full tag catalog.",
+    "Historical-only clustering features; future outcomes do not select k.",
+    "Eligible population inherited from Step 06 and conditional on both exposure sources.",
+    "Tag entropy describes observed exposure diversity, not intrinsic exploration intent.",
+    "Affinity RMS is a support-weighted magnitude of shrunk affinity, not preference certainty.",
+    "Feature scales are equal after standardization; correlated features may overweight engagement.",
+    "Seed ARI checks initialization stability, not temporal or external stability.",
+    "Future comparisons are descriptive; no new causal or blind-test claims.",
+    "Watch ratios use valid watch outcomes; other engagement rates use all novel events.",
+    "Paired preference comparisons require at least three valid exposures per group.",
+    "Intervals are user-bootstrap descriptive intervals; no multiplicity correction.",
+    "PCA density suppresses cells with fewer than 10 users; no row-level IDs exported."
+  ]
+}

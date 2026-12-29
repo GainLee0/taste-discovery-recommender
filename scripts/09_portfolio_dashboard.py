@@ -166,25 +166,71 @@ def model_figure(r, folder):
     return save(fig,folder,"03_model_ablation")
 
 
-def validation_figure(r,folder):
-    p=r["grid"].query("segment_id == 'S02'")
-    sel=r["selected"].set_index("segment_id").loc["S02"]
-    fig,ax=plt.subplots(figsize=(8.2,4.3),layout="constrained")
-    colors={"pooled":"#627D91","local_logistic":GRAY,"local_gbdt":GREEN}
-    for model,g in p.groupby("model"):
-        g=g.sort_values("novelty_lambda")
-        ax.plot(g.long_view_at5*100,g.qualified_discovery_at5*100,"o-",color=colors[model],label=model.replace("_"," ").title(),alpha=.9)
-    v=sel.validation_guardrail_floor*100
-    ax.axvline(v,color=ORANGE,ls="--",lw=1.5,label=f"Guardrail ({v:.2f}%)")
-    x,y=sel.validation_adaptive_long_view_at5*100,sel.validation_adaptive_discovery_at5*100
-    ax.scatter(x,y,s=180,facecolor=CREAM,edgecolor=GREEN,linewidth=2.5,zorder=5)
-    ax.annotate(f"Selected policy\nλ = {sel.adaptive_novelty_lambda:g}",(x,y),xytext=(-38,24),
-                textcoords="offset points",ha="right",fontsize=9,arrowprops={"arrowstyle":"-","color":GREEN})
-    ax.set_xlabel("Long-view Precision@5 (%)  →")
-    ax.set_ylabel("Qualified discovery@5 (%)")
-    ax.legend(frameon=False,fontsize=8,loc="upper right")
+def validation_figure(r, folder):
+    """Show the validation design space and the chosen constrained policy."""
+    p = r["grid"].query("segment_id == 'S02'")
+    sel = r["selected"].set_index("segment_id").loc["S02"]
+    v = sel.validation_guardrail_floor * 100
+    x = sel.validation_adaptive_long_view_at5 * 100
+    y = sel.validation_adaptive_discovery_at5 * 100
+    lam = float(sel.adaptive_novelty_lambda)
+    selected_model = str(sel.adaptive_model)
+    feasible = p.loc[p.long_view_at5 * 100 >= v - 1e-9]
+    require(not feasible.empty and np.isclose(feasible.qualified_discovery_at5.max() * 100, y),
+            "Selected validation policy is not the highest-discovery feasible candidate")
+    fig, ax = plt.subplots(figsize=(10.9, 6.0))
+    fig.subplots_adjust(left=.105, right=.98, top=.76, bottom=.13)
+    models = [
+        ("local_gbdt", "Segment-specific GBDT", GREEN),
+        ("pooled", "Pooled GBDT", "#627D91"),
+        ("local_logistic", "Segment-specific Logistic Regression", "#858D88"),
+    ]
+    xmin = min(p.long_view_at5) * 100 - .35
+    xmax = max(p.long_view_at5) * 100 + .45
+    ymin = min(p.qualified_discovery_at5) * 100 - .50
+    ymax = max(p.qualified_discovery_at5) * 100 + .55
+    ax.set(xlim=(xmin, xmax), ylim=(ymin, ymax))
+    ax.axvspan(xmin, v, color="#F4E5DF", alpha=.85, zorder=0)
+    ax.axvspan(v, xmax, color="#E4F0E6", alpha=.80, zorder=0)
+    ax.axvline(v, color=ORANGE, ls="--", lw=1.5, zorder=2)
+    fig.text(.105, .96, "Balancing engagement and discovery", fontsize=19, weight="bold", va="top")
+    fig.text(.105, .905, f"Deep Viewers | Validation set (Apr 29–May 1, 2022) | {int(p.users.iloc[0]):,} users", fontsize=10.5, color=MUTED, va="top")
+    ax.text((xmin+v)/2, 1.025, f"Below guardrail (< {v:.2f}%)",
+            transform=ax.get_xaxis_transform(), ha="center", color="#9A5133", weight="bold", fontsize=10)
+    ax.text((v+xmax)/2, 1.025, f"Feasible region (≥ {v:.2f}%)",
+            transform=ax.get_xaxis_transform(), ha="center", color=GREEN, weight="bold", fontsize=10)
+    # Label offsets separate the closely spaced candidates in this fixed validation snapshot.
+    offsets = {
+        "local_gbdt": {0:(-10,-15), .01:(-10,8), .025:(10,10), .10:(-8,-14)},
+        "pooled": {0:(9,-16), .01:(13,-3), .025:(-10,9), .05:(-10,-23), .10:(9,9)},
+        "local_logistic": {0:(-10,-5), .01:(-12,0), .025:(-12,0), .05:(-13,22), .10:(-8,-13)},
+    }
+    for model, label, color in models:
+        g = p.loc[p.model.eq(model)].sort_values("novelty_lambda")
+        ax.plot(g.long_view_at5*100, g.qualified_discovery_at5*100,
+                "o-", color=color, lw=1.7, markersize=5.5, label=label, zorder=3)
+        for row in g.itertuples():
+            w = float(row.novelty_lambda)
+            if model == selected_model and np.isclose(w, lam):
+                continue
+            dx, dy = offsets.get(model, {}).get(round(w, 3), (8, 8))
+            ax.annotate(f"λ={w:g}", (row.long_view_at5*100, row.qualified_discovery_at5*100),
+                        xytext=(dx, dy), textcoords="offset points", ha="left" if dx>0 else "right",
+                        va="center", fontsize=8, color=color, zorder=4)
+    ax.scatter(x, y, s=160, facecolor=CREAM, edgecolor=GREEN, linewidth=2.8, zorder=6)
+    # Put the callout in unused space above the selected point.
+    ax.annotate(f"SELECTED POLICY  |  λ = {lam:g}\n{x:.2f}% long-view precision\n{y:.2f}% qualified discovery",
+                (x,y), xytext=(xmax-.10, 8.65), textcoords="data", fontsize=9.5,
+                weight="bold", ha="right", va="top", color=GREEN, zorder=7,
+                bbox={"boxstyle":"round,pad=.55","facecolor":CREAM,"edgecolor":GREEN,"linewidth":1.0},
+                arrowprops={"arrowstyle":"-","color":GREEN,"lw":1.4},
+                annotation_clip=False)
+    ax.set_xlabel("Long-view Precision@5 (%)  →", labelpad=8)
+    ax.set_ylabel("Qualified Discovery@5 (%)")
+    handles, labels = ax.get_legend_handles_labels()
+    fig.legend(handles, labels, loc="upper left", bbox_to_anchor=(.10,.86), ncol=3, frameon=False, fontsize=9)
     clean(ax)
-    return save(fig,folder,"04_discovery_tradeoff")
+    return save(fig, folder, "04_discovery_tradeoff")
 
 
 def policy_figure(r,folder,seg):
@@ -300,7 +346,7 @@ def write_html(r,figs,output):
     <section id="model"><h2>Which signals are useful for prediction?</h2><p>Gradient-boosted classifiers trained on standard exposures were assessed on later random exposures. The coverage feature set improved discrimination and log loss; the additional affinity score gave no clear incremental log-loss improvement.</p>
     <figure>{img(figs["model"],"GBDT feature ablation")}<figcaption>Random test: 532,001 novel exposures. Separate from the later random-trained policy experiment. Intervals are paired-user bootstrap estimates.</figcaption></figure></section>
     <section id="design"><h2>From prediction to a ranking decision.</h2><p>Final rankers train on randomized logs (Apr 22–28) and use validation (Apr 29–May 1) to select model and novelty bonus. Rank score = predicted long-view probability + λ × unseen-tag weight.</p>
-    <figure>{img(figs["validation"],"Deep Viewers validation engagement-discovery trade-off")}<figcaption>Deep Viewers: selection maximizes qualified discovery among validation candidates within a one-percentage-point absolute drop from the best pure relevance policy. The final test has no further model selection.</figcaption></figure>
+    <figure>{img(figs["validation"],"Deep Viewers validation engagement-discovery trade-off")}<figcaption>Deep Viewers: each point is a tested novelty weight (λ). The green region satisfies the one-percentage-point engagement guardrail relative to the best pure relevance policy; among these discrete candidates, the selected policy maximizes qualified discovery. The final test has no further model selection.</figcaption></figure>
     <div class="callout"><b>Broad Browsers:</b> retain the pooled relevance ranker. <b>Deep Viewers:</b> choose local GBDT with λ = {sel.loc["S02","adaptive_novelty_lambda"]:g}. Dedicated models alone are not sufficient; the adaptive strategy combines routing and reranking.</div></section>
     <section id="experiment"><h2>What should a product team test next?</h2><div class="two"><article class="panel"><h3>Randomized product experiment</h3><p>Compare pooled relevance with the adaptive policy, plus a pooled novelty-aware arm to isolate the value of segmentation. Randomize by user, stratified by segment.</p><p><b>Primary:</b> qualified discovery. <b>Guardrails:</b> long-view rate, negative feedback and retention; measure actual satisfaction separately.</p></article><article class="panel"><h3>Evidence boundary</h3><p>Offline rankings use previously logged randomized candidates across days, not full-catalog or live slates. The test window was explored in earlier analyses. The observed discovery lift is not causal, revenue, retention or satisfaction lift.</p><p>Deep Viewers' point-estimated engagement loss meets the 1 pp tolerance, but its confidence interval does not establish noninferiority.</p></article></div></section>
     <footer>Source: KuaiRand-Pure aggregate outputs (modeling_v2, segmentation_v1, recommendation_v1). No user identifiers or raw interaction records included. Metric definitions and conclusions reflect this project snapshot.</footer></main>

@@ -10,7 +10,7 @@ This project uses **KuaiRand-Pure**, a subset of the KuaiRand short-video recomm
 - [Official download](https://zenodo.org/records/10439422)
 - [CC BY-SA 4.0 license](https://creativecommons.org/licenses/by-sa/4.0/)
 
-This project modifies the source material through cleaning, filtering, feature generation, statistical aggregation, modeling, and visualization. Dataset-derived published reports and figures (including the embedded dashboard figures) are provided under CC BY-SA 4.0. Original project code is separate from the dataset and these outputs. No endorsement by the dataset authors is implied. Keep the original dataset license and notices with the downloaded archive.
+This project modifies the source material through cleaning, filtering, feature generation, statistical aggregation, modeling, and visualization. Dataset-derived published reports and figures (including the embedded dashboard figures) are provided under CC BY-SA 4.0. Original project code is separate from the dataset and these outputs, and is released under the MIT License (see `LICENSE`). No endorsement by the dataset authors is implied. Keep the original dataset license and notices with the downloaded archive.
 
 ## Download and extract
 

@@ -1,0 +1,60 @@
+{
+  "note": "Frozen aggregate results from the original local execution of the audit, exploratory and preference-validation stages. The source CSV files for these stages are not included in the public repository. Model, segmentation and policy results are in reports/modeling, reports/segmentation and reports/recommendation.",
+  "dataset": "KuaiRand-Pure (2022)",
+  "raw_interaction_rows": {
+    "historical_standard": 1141112,
+    "future_standard": 295497,
+    "future_random": 1186059,
+    "total": 2622668
+  },
+  "metadata_tables": {
+    "user_features": {"rows": 27285, "columns": 31},
+    "video_basic_features": {"rows": 7583, "columns": 12},
+    "video_statistical_features": {"rows": 7583, "columns": 52}
+  },
+  "cleaning": {
+    "historical": {"raw": 1141112, "exact_duplicate_extras": 15609, "conflicting_rows": 1942, "clean": 1123561},
+    "standard": {"raw": 295497, "exact_duplicate_extras": 6378, "conflicting_rows": 1030, "clean": 288089},
+    "random": {"raw": 1186059, "exact_duplicate_extras": 10, "conflicting_rows": 0, "clean": 1186049},
+    "total": {"raw": 2622668, "exact_duplicate_extras": 21997, "conflicting_rows": 2972, "clean": 2597699},
+    "strict_tab1_view_rows": 2236264,
+    "candidate_key": ["user_id", "video_id", "time_ms", "tab"]
+  },
+  "video_tags": {
+    "videos": 7583,
+    "tagged_videos": 7487,
+    "untagged_videos": 96,
+    "unique_catalog_tags": 46,
+    "video_tag_associations": 9310
+  },
+  "standard_vs_random_paired_users": {
+    "paired_users": 24510,
+    "users_with_valid_paired_watch_ratio": 24459,
+    "standard": {"long_view_rate_pct": 37.88, "mean_watch_ratio_pct": 35.70, "like_rate_pct": 2.06, "hate_rate_pct": 0.058},
+    "random": {"long_view_rate_pct": 8.10, "mean_watch_ratio_pct": 12.38, "like_rate_pct": 0.50, "hate_rate_pct": 0.116},
+    "difference_pp": {"long_view_rate": -29.78, "mean_watch_ratio": -23.32},
+    "weighting": "metrics averaged within user and exposure type first, then equal weight per user"
+  },
+  "user_eligibility_by_min_historical_events": {
+    "1": 23067, "5": 20587, "10": 17846, "20": 13215, "30": 9709, "50": 5349, "100": 1199,
+    "selected_threshold": 10
+  },
+  "preference_features": {
+    "eligible_users": 17846,
+    "user_tag_affinity_records": 248077,
+    "future_interaction_feature_rows": 1069786,
+    "shrinkage_parameter": 5,
+    "min_matched_tag_weight": 0.5,
+    "score_margin": 0.02,
+    "valid_novel_score_coverage_pct": {"random": 61.67, "standard": 80.55}
+  },
+  "affinity_validation_future_random": {
+    "paired_users": 10482,
+    "bootstrap_replicates": 1000,
+    "mean_watch_ratio_pct": {"negative_affinity": 12.3134, "positive_affinity": 14.9237},
+    "long_view_rate_pct": {"negative_affinity": 9.5835, "positive_affinity": 10.5248},
+    "mean_watch_ratio_difference_pp": 2.6103,
+    "mean_watch_ratio_difference_ci95_pp": [2.3696, 2.8407],
+    "relative_difference_pct": 21.2
+  }
+}

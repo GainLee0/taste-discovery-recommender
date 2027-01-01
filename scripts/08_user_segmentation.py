@@ -259,9 +259,9 @@ def summarize_preference_gap(pref,users):
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--db',type=Path,default=Path('data/processed/v1/taste.duckdb'))
-    p.add_argument('--profiles',type=Path,default=Path('data/processed/preference_v1/user_tag_profiles.parquet'))
-    p.add_argument('--features',type=Path,default=Path('data/processed/preference_v1/scored_interactions.parquet'))
-    p.add_argument('--output',type=Path,default=Path('reports/segmentation_v1'))
+    p.add_argument('--profiles',type=Path,default=Path('data/processed/preference/user_tag_profiles.parquet'))
+    p.add_argument('--features',type=Path,default=Path('data/processed/preference/scored_interactions.parquet'))
+    p.add_argument('--output',type=Path,default=Path('reports/segmentation'))
     args=p.parse_args()
     db,profiles,features,out=(q.resolve() for q in (args.db,args.profiles,args.features,args.output))
     require(all(q.is_file() for q in (db,profiles,features)),'Missing database or Step 06 parquet input')

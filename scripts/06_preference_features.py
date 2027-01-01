@@ -132,7 +132,7 @@ def paired_metrics(con):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--db', type=Path, default=Path('data/processed/v1/taste.duckdb'))
-    parser.add_argument('--output', type=Path, default=Path('data/processed/preference_v1'))
+    parser.add_argument('--output', type=Path, default=Path('data/processed/preference'))
     args = parser.parse_args()
     db, out = args.db.resolve(), args.output.resolve()
     require(db.is_file(), f'Database not found: {db}')

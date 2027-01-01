@@ -52,41 +52,36 @@ python scripts/04_prepare_data.py \
 # Exploratory analysis
 python scripts/05_exploratory_analysis.py \
   --db data/processed/reproduced/v1/taste.duckdb \
-  --output reports/reproduced/eda_v1
+  --output reports/reproduced/eda
 
 # Historical preference features
 python scripts/06_preference_features.py \
   --db data/processed/reproduced/v1/taste.duckdb \
-  --output data/processed/reproduced/preference_v1
+  --output data/processed/reproduced/preference
 
 # Predictive modeling
-python scripts/07_predictive_modeling_v2.py \
+python scripts/07_predictive_modeling.py \
   --db data/processed/reproduced/v1/taste.duckdb \
-  --features data/processed/reproduced/preference_v1/scored_interactions.parquet \
-  --output reports/reproduced/modeling_v2
+  --features data/processed/reproduced/preference/scored_interactions.parquet \
+  --output reports/reproduced/modeling
 
 # Segmentation
-python scripts/08_user_segmentation_v2.py \
+python scripts/08_user_segmentation.py \
   --db data/processed/reproduced/v1/taste.duckdb \
-  --profiles data/processed/reproduced/preference_v1/user_tag_profiles.parquet \
-  --features data/processed/reproduced/preference_v1/scored_interactions.parquet \
-  --output reports/reproduced/segmentation_v1
+  --profiles data/processed/reproduced/preference/user_tag_profiles.parquet \
+  --features data/processed/reproduced/preference/scored_interactions.parquet \
+  --output reports/reproduced/segmentation
 
 # Segment-adaptive ranking
-python scripts/08b_segment_recommendation.py \
+python scripts/09_segment_recommendation.py \
   --db data/processed/reproduced/v1/taste.duckdb \
-  --profiles data/processed/reproduced/preference_v1/user_tag_profiles.parquet \
-  --features data/processed/reproduced/preference_v1/scored_interactions.parquet \
-  --output reports/reproduced/recommendation_v1
-
-# Build standalone dashboard
-python scripts/09_portfolio_dashboard.py \
-  --reports reports/reproduced \
-  --output dashboard/reproduced
+  --profiles data/processed/reproduced/preference/user_tag_profiles.parquet \
+  --features data/processed/reproduced/preference/scored_interactions.parquet \
+  --output reports/reproduced/recommendation
 ```
 
-The ranking script imports functions from the two final v2 scripts; their filenames should remain unchanged. Full-pipeline recreation requires the exact Pure release and its six CSV tables. The pinned dependency list records direct dependencies observed in the author's existing Python 3.12 environment; a clean cross-platform install and full rerun have not yet been independently verified.
+The ranking script (`09_segment_recommendation.py`) loads functions from `07_predictive_modeling.py` and `08_user_segmentation.py` by file path; keep those filenames unchanged or pass `--modeling-script` and `--segmentation-script`. Full-pipeline recreation requires the exact Pure release and its six CSV tables. The pinned dependency list records direct dependencies observed in the author's existing Python 3.12 environment; a clean cross-platform install and full rerun have not yet been independently verified.
 
 ## 7. Output provenance
 
-The published dashboard is generated directly from aggregate model evaluation, segmentation and policy evaluation reports. Its figures and displayed metrics refer to the project's fixed data snapshot; the source attribution and data-derived output licensing are documented in [Data setup](../data/README.md).
+The published dashboard (`dashboard/index.html`) is a static page whose displayed values are fixed results from this project. Model, segmentation and policy-evaluation values match the aggregate files in `reports/modeling`, `reports/segmentation` and `reports/recommendation`. Earlier data-audit, exploratory and preference-validation values are frozen aggregates from the original local run, recorded in `reports/eda/frozen_results.json`; their source CSV files are not part of the public repository. The source attribution and data-derived output licensing are documented in [Data setup](../data/README.md).

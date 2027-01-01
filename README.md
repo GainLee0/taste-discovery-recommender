@@ -17,13 +17,13 @@ This project combines behavioral analysis, historical preference features, predi
 
 **Evaluation:** 12,571 users, 504,216 held-out logged candidates, and 62,855 selected slots per policy. The paired-user bootstrap 95% interval for the qualified-discovery difference was +1.51 to +1.72 percentage points.
 
-![Offline comparison of uniform, pooled, dedicated and adaptive policies](dashboard/project1_v1/figures/05_policy_comparison_all.png)
+![Offline comparison of uniform, pooled, dedicated and adaptive policies](docs/figures/05_policy_comparison_all.png)
 
 Qualified discovery is an observed long view on a tagged video with at least half of its tag weight unseen in the user's historical profile. It is a discovery proxy, not directly measured satisfaction. These comparisons are offline and do not establish causal changes in live engagement, retention, or revenue.
 
-[Open or download the HTML dashboard](dashboard/project1_v1/index.html) · [Methodology](docs/Methodology.md) · [Data dictionary](docs/Raw_Data_Dictionary.md) · [Data setup](data/README.md)
+**[Open the interactive dashboard](https://gainlee0.github.io/shortform-video-behavior-analysis/dashboard/)** · [Methodology](docs/Methodology.md) · [Data dictionary](docs/Raw_Data_Dictionary.md) · [Data setup](data/README.md)
 
-> GitHub generally displays HTML files as source or file downloads. Download the dashboard file and open it in a browser to use its interactive tabs.
+The dashboard walks through the full evidence trail, from data quality checks to the final offline evaluation, and lets you explore the novelty-weight ranking demo and the per-segment policy comparison.
 
 ## 1. Dataset and data engineering
 
@@ -63,7 +63,7 @@ Feature ablation compared baseline features, tag/profile coverage features, and 
 
 Coverage features delivered the clearer incremental log-loss improvement. Adding the signed affinity score did not show a reliable incremental improvement over coverage. Standard-trained probabilities also exhibited a substantial mismatch on randomized exposures, motivating a separate randomized-log training experiment for ranking.
 
-![Feature ablation](dashboard/project1_v1/figures/03_model_ablation.png)
+![Feature ablation](docs/figures/03_model_ablation.png)
 
 ## 4. Behavioral segmentation
 
@@ -77,7 +77,7 @@ K-means was fitted on standardized historical behavior features. Candidate clust
 | Mean long-view rate | 26.2% | 58.5% |
 | Mean unique tags | 15.1 | 12.6 |
 
-![Historical segment comparison](dashboard/project1_v1/figures/01_segment_profiles.png)
+![Historical segment comparison](docs/figures/01_segment_profiles.png)
 
 ## 5. Adaptive recommendation
 
@@ -92,11 +92,11 @@ Four policies were compared on the same logged candidate pools: uniform expected
 - **Broad Browsers:** pooled GBDT relevance ranking (lambda = 0).
 - **Deep Viewers:** segment-specific GBDT with a novelty bonus (lambda = 0.05), selected to maximize validation qualified discovery while allowing a maximum one-percentage-point drop from the best pure-relevance validation rate.
 
-![Validation trade-off](dashboard/project1_v1/figures/04_discovery_tradeoff.png)
+![Validation trade-off](docs/figures/04_discovery_tradeoff.png)
 
 On held-out Deep Viewers, qualified discovery increased from 3.64% to 6.71% relative to the pooled ranker (+84.2%), while the mean watch ratio increased from 25.47% to 26.55% and long-view Precision@5 decreased from 19.82% to 19.06%.
 
-![Paired impact confidence intervals for Deep Viewers](dashboard/project1_v1/figures/06_policy_impact_s02.png)
+![Paired impact confidence intervals for Deep Viewers](docs/figures/06_policy_impact_s02.png)
 
 The point-estimated engagement drop was inside the one-point tolerance, but the confidence interval extended beyond it. This is not evidence establishing noninferiority. The final result reflects the combined routing and novelty reranking policy; it does not isolate the effect of segmentation alone.
 
@@ -115,13 +115,15 @@ The offline experiment ranks candidates logged across several days, rather than 
 ```text
 .
 ├── README.md
+├── LICENSE
 ├── requirements.txt
 ├── .gitignore
 ├── data/
 │   └── README.md
 ├── docs/
 │   ├── Raw_Data_Dictionary.md
-│   └── Methodology.md
+│   ├── Methodology.md
+│   └── figures/
 ├── scripts/
 │   ├── 01_data_audit.py
 │   ├── 02_semantic_audit.py
@@ -129,18 +131,16 @@ The offline experiment ranks candidates logged across several days, rather than 
 │   ├── 04_prepare_data.py
 │   ├── 05_exploratory_analysis.py
 │   ├── 06_preference_features.py
-│   ├── 07_predictive_modeling_v2.py
-│   ├── 08_user_segmentation_v2.py
-│   ├── 08b_segment_recommendation.py
-│   └── 09_portfolio_dashboard.py
+│   ├── 07_predictive_modeling.py
+│   ├── 08_user_segmentation.py
+│   └── 09_segment_recommendation.py
 ├── reports/
-│   ├── modeling_v2/
-│   ├── segmentation_v1/
-│   └── recommendation_v1/
+│   ├── eda/                 # frozen aggregate results (JSON)
+│   ├── modeling/
+│   ├── segmentation/
+│   └── recommendation/
 └── dashboard/
-    └── project1_v1/
-        ├── index.html
-        └── figures/
+    └── index.html           # standalone static dashboard
 ```
 
 The repository contains analysis code and selected aggregate outputs; raw/processed interaction records, database files, and individual predictions are kept local. Intermediate versions remain outside version control.
@@ -155,20 +155,12 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-The published aggregate reports are sufficient to rebuild the dashboard without the original dataset:
+The dashboard is a standalone static page (`dashboard/index.html`). Open it directly in a browser or serve the repository with GitHub Pages. Its model, segmentation and policy values can be checked against the aggregate files in `reports/`; earlier audit and exploratory values are recorded in `reports/eda/frozen_results.json`.
 
-```bash
-python scripts/09_portfolio_dashboard.py \
-  --reports reports \
-  --output dashboard/reproduced
-```
-
-Open `dashboard/reproduced/index.html` in a browser. Use a fresh output directory for repeated runs.
-
-For end-to-end regeneration (including raw-data audit, DuckDB preparation, feature engineering, prediction, segmentation, policy evaluation and dashboard building), follow the exact commands in [Methodology](docs/Methodology.md#reproduction). Original local results are preserved by using fresh output paths.
+For end-to-end regeneration (raw-data audit, DuckDB preparation, feature engineering, prediction, segmentation and policy evaluation), follow the exact commands in [Methodology](docs/Methodology.md#reproduction). Original local results are preserved by using fresh output paths.
 
 ## 9. Dataset credit and licensing
 
 Source: [KuaiRand](https://github.com/chongminggao/KuaiRand) / [official download](https://zenodo.org/records/10439422), by Chongming Gao, Shijun Li, Yuan Zhang, Jiawei Chen, Biao Li, Wenqiang Lei, Peng Jiang, and Xiangnan He (2022). [Paper DOI](https://doi.org/10.1145/3511808.3557624).
 
-The source dataset is provided under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The project cleans, filters, aggregates, models and visualizes a subset of this material; it is not affiliated with or endorsed by the original authors. The dataset-derived published reports and visualizations are provided under CC BY-SA 4.0. This attribution and license notice does not license the original project code itself. See [data documentation](data/README.md) for scope and download instructions.
+The source dataset is provided under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The project cleans, filters, aggregates, models and visualizes a subset of this material; it is not affiliated with or endorsed by the original authors. The dataset-derived published reports and visualizations are provided under CC BY-SA 4.0. The project code is released under the [MIT License](LICENSE). The dashboard page combines original presentation code (MIT) with dataset-derived figures and values (CC BY-SA 4.0). See [data documentation](data/README.md) for scope and download instructions.

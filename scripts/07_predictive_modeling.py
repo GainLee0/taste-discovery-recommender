@@ -257,8 +257,8 @@ def experiment(frame,tags):
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--db',type=Path,default=Path('data/processed/v1/taste.duckdb'))
-    p.add_argument('--features',type=Path,default=Path('data/processed/preference_v1/scored_interactions.parquet'))
-    p.add_argument('--output',type=Path,default=Path('reports/modeling_v2'))
+    p.add_argument('--features',type=Path,default=Path('data/processed/preference/scored_interactions.parquet'))
+    p.add_argument('--output',type=Path,default=Path('reports/modeling'))
     args=p.parse_args()
     db,features,out=args.db.resolve(),args.features.resolve(),args.output.resolve()
     require(db.is_file() and features.is_file(),'Missing database or Step 06 feature file')
